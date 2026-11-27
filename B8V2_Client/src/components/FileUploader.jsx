@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Button, Spin, Upload, message } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
-import { uploadFile, attachProcessFile, attachProductDocumentFile } from '../api/file.api';
+import { uploadFile, attachProcessFile, attachProductDocumentFile, attachGuideFile } from '../api/file.api';
 import { showMailNotification } from '../utils/mailNotification';
 
-export default function FileUploader({ processVersionId, productDocumentVersionId, onUploaded }) {
+export default function FileUploader({ processVersionId, productDocumentVersionId, guideVersionId, onUploaded }) {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const customRequest = async ({ file, onSuccess, onError }) => {
@@ -15,8 +15,9 @@ export default function FileUploader({ processVersionId, productDocumentVersionI
       let attached;
       if (processVersionId) attached = await attachProcessFile(processVersionId, uploaded.Id, 'PDF');
       else if (productDocumentVersionId) attached = await attachProductDocumentFile(productDocumentVersionId, uploaded.Id, 'PDF');
+      else if (guideVersionId) attached = await attachGuideFile(guideVersionId, uploaded.Id, 'OFFICIAL');
       else throw new Error('Không xác định phiên bản cần gắn file.');
-      message.success('Đã tải PDF lên và đưa phiên bản vào hiệu lực');
+      message.success(guideVersionId ? 'Đã tải file chính thức và đưa phiên bản vào hiệu lực' : 'Đã tải PDF lên và đưa phiên bản vào hiệu lực');
       showMailNotification(attached?.mailSummary);
       onSuccess(uploaded);
       onUploaded?.(uploaded);
@@ -30,12 +31,12 @@ export default function FileUploader({ processVersionId, productDocumentVersionI
 
   return (
     <>
-      <Upload customRequest={customRequest} showUploadList={false} accept=".pdf" disabled={isProcessing}>
+      <Upload customRequest={customRequest} showUploadList={false} accept={guideVersionId ? undefined : '.pdf'} disabled={isProcessing}>
         <Button icon={<UploadOutlined />} loading={isProcessing} disabled={isProcessing}>
-          {isProcessing ? 'Đang xử lý...' : 'Upload PDF'}
+          {isProcessing ? 'Đang xử lý...' : (guideVersionId ? 'Tải file chính thức' : 'Upload PDF')}
         </Button>
       </Upload>
-      {isProcessing && <Spin fullscreen size="large" tip="Đang tải tài liệu và gửi email thông báo..." />}
+      {isProcessing && <Spin fullscreen size="large" tip={guideVersionId ? 'Đang tải và phát hành tài liệu...' : 'Đang tải tài liệu và gửi email thông báo...'} />}
     </>
   );
 }

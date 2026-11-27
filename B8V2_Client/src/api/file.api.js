@@ -23,6 +23,11 @@ export const attachProductDocumentFile = async (versionId, fileId, fileRole = 'P
   return { ...data.data, mailSummary: data.mailSummary };
 };
 
+export const attachGuideFile = async (versionId, fileId, fileRole = 'OFFICIAL') => {
+  const { data } = await api.post(`/files/guide-version/${versionId}/${fileId}`, { fileRole });
+  return data.data;
+};
+
 export const getFileBlob = async (fileId) => {
   const { data } = await api.get(`/files/${fileId}/view`, { responseType: 'blob' });
   return data;

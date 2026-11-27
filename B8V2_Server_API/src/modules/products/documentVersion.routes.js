@@ -10,6 +10,7 @@ const trainingEvidenceUpload=require('../../middleware/trainingEvidenceUpload');
 const training=require('./productTraining.service');
 const notifications=require('../notifications/notification.service');
 const {normalizeFileRecords}=require('../../utils/filenameEncoding');
+const permanentDelete=require('./productPermanentDelete.service');
 
 router.use(authRequired);
 
@@ -62,6 +63,13 @@ router.post('/:id/restore',requireRoles('ADMIN'),asyncHandler(async(req,res)=>{
     DocumentVersionId:{type:'int',value:versionId},RestoredBy:{type:'int',value:req.user.userId}
   });res.json({success:true,data:r.recordset?.[0]});
 }));
+router.delete('/:id/permanent',requireRoles('ADMIN'),asyncHandler(async(req,res)=>{
+  const data=await permanentDelete.permanentDeleteVersion(
+    positiveId(req.params.id,'DocumentVersionId'),
+    req.user.userId
+  );
+  res.json({success:true,data});
+}));
 router.post('/:id/submit',requirePermissions('DOCUMENT_STATUS_MANAGE'),asyncHandler(async(req,res)=>{
   await assertProductDocumentVersionActive(req.params.id);
   res.status(405).json({success:false,message:'Phiên bản tài liệu sản phẩm tự có hiệu lực khi gắn PDF hoặc SIGNED.'});
@@ -98,4 +106,9 @@ router.post('/:id/view',requireAnyPermission('DOCUMENT_VIEW_ALL','DOCUMENT_ASSIG
     DepartmentIdSnapshot:{type:'int',value:req.user.departmentId||null}
   });res.json({success:true,data:r.recordset?.[0] || r.recordsets?.at(-1)?.[0]});
 }));
+router.use((error,req,res,next)=>{
+  const number=Number(error?.number||error?.originalError?.info?.number);
+  if([58101,58102].includes(number)) error.status=409;
+  next(error);
+});
 module.exports=router;

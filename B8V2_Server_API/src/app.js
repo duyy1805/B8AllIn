@@ -29,6 +29,8 @@ app.use('/api/roles',require('./modules/roles/role.routes'));
 app.use('/api/processes',require('./modules/processes/process.routes'));
 app.use('/api/process-versions',require('./modules/processes/processVersion.routes'));
 app.use('/api/process-training-evidence',require('./modules/processes/processTraining.routes'));
+app.use('/api/guides',require('./modules/guides/guide.routes'));
+app.use('/api/guide-versions',require('./modules/guides/guideVersion.routes'));
 app.use('/api/products',require('./modules/products/product.routes'));
 app.use('/api/product-groups',require('./modules/products/productGroup.routes'));
 app.use('/api/product-documents',require('./modules/products/document.routes'));

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, DatePicker, Empty, Form, Input, Modal, Pagination, Popconfirm, Progress, Select, Skeleton, Table, Tabs, Tooltip, message } from 'antd';
-import { ChevronRight, CircleEllipsis, Clock3, Edit3, Eye, FileCheck2, FileClock, FilePlus2, FileText, GraduationCap, History, Layers3, MessageSquareText, Paperclip, RotateCcw, Search, ShieldCheck, Trash2, Upload, UsersRound, X } from 'lucide-react';
+import { BookOpen, ChevronRight, CircleEllipsis, ClipboardList, Clock3, Edit3, Eye, FileCheck2, FileClock, FilePlus2, FileText, GraduationCap, History, Layers3, MessageSquareText, Paperclip, RotateCcw, Search, ShieldCheck, Trash2, Upload, UsersRound, X } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { assignProcessAudience, createProcess, createProcessVersion, deleteProcess, deleteProcessTrainingEvidence, deleteProcessVersion, getProcessDepartmentProgress, getProcessDetail, getProcesses, getProcessVersionDetail, publishProcessVersion, removeProcessAudience, restoreProcess, restoreProcessVersion, updateProcess, updateProcessVersion } from '../../api/process.api';
@@ -12,6 +12,7 @@ import StatusBadge from '../../components/StatusBadge';
 import { useAuth } from '../../auth/AuthProvider';
 import MyDocumentsPage from '../MyDocuments/MyDocumentsPage';
 import { showMailNotification } from '../../utils/mailNotification';
+import ProcessResourcesTab from '../../components/ProcessResourcesTab';
 
 const PAGE_SIZE = 10;
 const statusOptions = [
@@ -83,6 +84,8 @@ function AdminProcessListPage() {
   const [audienceOpen, setAudienceOpen] = useState(false);
   const [processEditOpen, setProcessEditOpen] = useState(false);
   const [versionEditOpen, setVersionEditOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState('overview');
+  const [selectedResource, setSelectedResource] = useState(null);
   const [createForm] = Form.useForm();
   const [versionForm] = Form.useForm();
   const [audienceForm] = Form.useForm();
@@ -295,15 +298,17 @@ function AdminProcessListPage() {
           <div className="filter-field"><label>Trạng thái</label><Select value={status} options={statusOptions} onChange={setStatus} /></div>
           {isAdmin && <div className="filter-field"><label>Dữ liệu</label><Select value={deletedMode} onChange={setDeletedMode} options={[{value:'ACTIVE',label:'Đang sử dụng'},{value:'DELETED',label:'Đã xóa'},{value:'ALL',label:'Tất cả'}]} /></div>}
         </div>
-        <Table className="process-table" rowKey="Id" loading={listQuery.isLoading} dataSource={pagedRows} columns={columns} pagination={false} locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Không tìm thấy quy trình phù hợp" /> }} rowClassName={record => record.Id === selectedProcessId ? 'selected-process-row' : ''} onRow={record => ({ onClick: () => { setSelectedProcessId(record.Id); setSelectedVersionId(null); }, style: { cursor: 'pointer' } })} />
+        <Table className="process-table" rowKey="Id" loading={listQuery.isLoading} dataSource={pagedRows} columns={columns} pagination={false} locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Không tìm thấy quy trình phù hợp" /> }} rowClassName={record => record.Id === selectedProcessId ? 'selected-process-row' : ''} onRow={record => ({ onClick: () => { setSelectedProcessId(record.Id); setSelectedVersionId(null); setDrawerTab('overview'); setSelectedResource(null); }, style: { cursor: 'pointer' } })} />
         <div className="process-pagination"><span>Hiển thị {allRows.length ? (page - 1) * PAGE_SIZE + 1 : 0}–{Math.min(page * PAGE_SIZE, allRows.length)} trong {allRows.length} kết quả</span><Pagination current={page} pageSize={PAGE_SIZE} total={allRows.length} showSizeChanger={false} onChange={setPage} /></div>
       </section>
     </main>
-    {selectedProcessId && <aside className="process-drawer" aria-label="Chi tiết quy trình">
-      <div className="drawer-header"><div className="drawer-header-copy"><span>Chi tiết quy trình</span><strong>{process?.ProcessCode || 'Đang tải...'}</strong></div><div className="drawer-header-actions">{canCreateVersion && process && !process.IsDeleted && <Button type="primary" size="small" icon={<FilePlus2 size={15} />} onClick={() => setVersionOpen(true)}>Phiên bản mới</Button>}<Tooltip title="Đóng bảng chi tiết"><Button type="text" icon={<X size={20} />} onClick={() => { setSelectedProcessId(null); setSelectedVersionId(null); }} /></Tooltip></div></div>
-      {detailQuery.isLoading ? <div className="drawer-loading"><Skeleton active paragraph={{ rows: 10 }} /></div> : process ? <Tabs className="drawer-tabs" defaultActiveKey="overview" items={[{ key: 'overview', label: 'Tổng quan', children: overviewTab }, { key: 'history', label: <span><History size={15} /> Phiên bản</span>, children: historyTab }, { key: 'distribution', label: <span><UsersRound size={15} /> Phân phối</span>, children: distributionTab }, ...(canViewProgress ? [{ key: 'progress', label: <span><Eye size={15} /> Tiếp nhận</span>, children: progressTab }] : [])]} /> : <Empty description="Không tải được chi tiết quy trình" />}
+    {selectedProcessId && (selectedResource ? <aside className="process-drawer product-document-panel" aria-label={`Chi tiết ${selectedResource.relationType==='FORM'?'biểu mẫu':'hướng dẫn'}`}>
+      <ProcessResourcesTab processId={selectedProcessId} relationType={selectedResource.relationType} active selectedGuideId={selectedResource.guideId} initialVersionId={selectedResource.versionId} detailOnly onBack={()=>setSelectedResource(null)} onClose={()=>{setSelectedResource(null);setSelectedProcessId(null);setSelectedVersionId(null);setDrawerTab('overview');}} />
+    </aside> : <aside className="process-drawer" aria-label="Chi tiết quy trình">
+      <div className="drawer-header"><div className="drawer-header-copy"><span>Chi tiết quy trình</span><strong>{process?.ProcessCode || 'Đang tải...'}</strong></div><div className="drawer-header-actions">{canCreateVersion && process && !process.IsDeleted && <Button type="primary" size="small" icon={<FilePlus2 size={15} />} onClick={() => setVersionOpen(true)}>Phiên bản mới</Button>}<Tooltip title="Đóng bảng chi tiết"><Button type="text" icon={<X size={20} />} onClick={() => { setSelectedProcessId(null); setSelectedVersionId(null); setDrawerTab('overview'); setSelectedResource(null); }} /></Tooltip></div></div>
+      {detailQuery.isLoading ? <div className="drawer-loading"><Skeleton active paragraph={{ rows: 10 }} /></div> : process ? <Tabs className="drawer-tabs" activeKey={drawerTab} onChange={setDrawerTab} items={[{ key: 'overview', label: 'Tổng quan', children: overviewTab }, { key: 'history', label: <span><History size={15} /> Phiên bản</span>, children: historyTab }, { key: 'guides', label: <span><BookOpen size={15} /> Hướng dẫn</span>, children: <ProcessResourcesTab processId={selectedProcessId} relationType="GUIDE" active={drawerTab==='guides'} onSelectGuide={(guideId,versionId)=>setSelectedResource({guideId,versionId,relationType:'GUIDE'})} /> }, { key: 'forms', label: <span><ClipboardList size={15} /> Biểu mẫu</span>, children: <ProcessResourcesTab processId={selectedProcessId} relationType="FORM" active={drawerTab==='forms'} onSelectGuide={(guideId,versionId)=>setSelectedResource({guideId,versionId,relationType:'FORM'})} /> }, { key: 'distribution', label: <span><UsersRound size={15} /> Phân phối</span>, children: distributionTab }, ...(canViewProgress ? [{ key: 'progress', label: <span><Eye size={15} /> Tiếp nhận</span>, children: progressTab }] : [])]} /> : <Empty description="Không tải được chi tiết quy trình" />}
       <div className="drawer-footer"><Button icon={<MessageSquareText size={16} />} disabled>Phản hồi</Button><Button icon={<CircleEllipsis size={16} />} disabled>Thao tác khác</Button></div>
-    </aside>}
+    </aside>)}
     <Modal title={`Sửa quy trình · ${process?.ProcessCode || ''}`} open={processEditOpen} onCancel={() => setProcessEditOpen(false)} onOk={() => processEditForm.submit()} confirmLoading={updateProcessMutation.isPending} okText="Lưu thay đổi" cancelText="Hủy">
       <Form form={processEditForm} layout="vertical" onFinish={updateProcessMutation.mutate} requiredMark={false}>
         <Form.Item name="processCode" label="Mã quy trình"><Input disabled /></Form.Item>

@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Button, Empty, Form, Input, List, Modal, Progress, Select, Skeleton, Space, Table, Tabs, Upload, message } from 'antd';
-import { Clock3, Eye, FileCheck2, FileText, GraduationCap, History, Layers3, Paperclip, Search, ShieldCheck, UploadCloud, X } from 'lucide-react';
+import { BookOpen, ClipboardList, Clock3, Eye, FileCheck2, FileText, GraduationCap, History, Layers3, Paperclip, Search, ShieldCheck, UploadCloud, X } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import {
@@ -14,6 +14,7 @@ import FileDownloadButton from '../../components/FileDownloadButton';
 import FileViewerButton from '../../components/FileViewerButton';
 import StatusBadge from '../../components/StatusBadge';
 import { useAuth } from '../../auth/AuthProvider';
+import ProcessResourcesTab from '../../components/ProcessResourcesTab';
 
 const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx', '.xls', '.xlsx'];
 const maxFileSize = 50 * 1024 * 1024;
@@ -34,6 +35,8 @@ export default function MyDocumentsPage() {
   const qc = useQueryClient();
   const { hasPermission } = useAuth();
   const [selectedProcessId, setSelectedProcessId] = useState(null);
+  const [drawerTab, setDrawerTab] = useState('overview');
+  const [selectedResource, setSelectedResource] = useState(null);
   const [trainingOpen, setTrainingOpen] = useState(false);
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [fileList, setFileList] = useState([]);
@@ -174,18 +177,22 @@ export default function MyDocumentsPage() {
         <Table className="process-table" rowKey="DepartmentReceiptId" loading={query.isLoading} dataSource={rows} columns={columns} pagination={{ pageSize: 15, showSizeChanger: true, pageSizeOptions: [15, 30, 50] }}
           locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Không tìm thấy quy trình phù hợp" /> }}
           rowClassName={row => row.ProcessId === selectedProcessId ? 'selected-process-row' : ''}
-          onRow={row => ({ onClick: () => setSelectedProcessId(row.ProcessId), style: { cursor: 'pointer' } })} />
+          onRow={row => ({ onClick: () => { setSelectedProcessId(row.ProcessId); setDrawerTab('overview'); setSelectedResource(null); }, style: { cursor: 'pointer' } })} />
       </section>
     </main>
 
-    {selectedProcessId && <aside className="process-drawer" aria-label="Chi tiết quy trình người dùng">
-      <div className="drawer-header"><div className="drawer-header-copy"><span>Chi tiết quy trình</span><strong>{selected?.ProcessCode || 'Đang tải...'}</strong></div><Button type="text" icon={<X size={20} />} onClick={() => setSelectedProcessId(null)} /></div>
-      {versionsQuery.isLoading ? <div className="drawer-loading"><Skeleton active paragraph={{ rows: 10 }} /></div> : selected ? <Tabs key={selectedProcessId} className="drawer-tabs" defaultActiveKey="overview" items={[
+    {selectedProcessId && (selectedResource ? <aside className="process-drawer product-document-panel" aria-label={`Chi tiết ${selectedResource.relationType==='FORM'?'biểu mẫu':'hướng dẫn'}`}>
+      <ProcessResourcesTab processId={selectedProcessId} relationType={selectedResource.relationType} active readOnly selectedGuideId={selectedResource.guideId} initialVersionId={selectedResource.versionId} detailOnly onBack={()=>setSelectedResource(null)} onClose={()=>{setSelectedResource(null);setSelectedProcessId(null);setDrawerTab('overview');}} />
+    </aside> : <aside className="process-drawer" aria-label="Chi tiết quy trình người dùng">
+      <div className="drawer-header"><div className="drawer-header-copy"><span>Chi tiết quy trình</span><strong>{selected?.ProcessCode || 'Đang tải...'}</strong></div><Button type="text" icon={<X size={20} />} onClick={() => { setSelectedProcessId(null); setDrawerTab('overview'); setSelectedResource(null); }} /></div>
+      {versionsQuery.isLoading ? <div className="drawer-loading"><Skeleton active paragraph={{ rows: 10 }} /></div> : selected ? <Tabs key={selectedProcessId} className="drawer-tabs" activeKey={drawerTab} onChange={setDrawerTab} items={[
         { key: 'overview', label: 'Tổng quan', children: overviewTab },
         { key: 'versions', label: <span><History size={15} /> Phiên bản</span>, children: versionsTab },
+        { key: 'guides', label: <span><BookOpen size={15} /> Hướng dẫn</span>, children: <ProcessResourcesTab processId={selectedProcessId} relationType="GUIDE" active={drawerTab==='guides'} readOnly onSelectGuide={(guideId,versionId)=>setSelectedResource({guideId,versionId,relationType:'GUIDE'})} /> },
+        { key: 'forms', label: <span><ClipboardList size={15} /> Biểu mẫu</span>, children: <ProcessResourcesTab processId={selectedProcessId} relationType="FORM" active={drawerTab==='forms'} readOnly onSelectGuide={(guideId,versionId)=>setSelectedResource({guideId,versionId,relationType:'FORM'})} /> },
         { key: 'receipt', label: <span><Eye size={15} /> Tiếp nhận</span>, children: receiptTab }
       ]} /> : <Empty description="Không tải được chi tiết quy trình" />}
-    </aside>}
+    </aside>)}
 
     <Modal title={`Xác nhận đào tạo · ${selected?.ProcessCode || ''}`} open={trainingOpen}
       onCancel={() => { setTrainingOpen(false); setFileList([]); form.resetFields(); }} onOk={() => form.submit()}

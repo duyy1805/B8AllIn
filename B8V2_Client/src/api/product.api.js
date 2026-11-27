@@ -26,6 +26,7 @@ export const createProductDocumentWizard = async payload => (await api.post('/pr
 export const updateProductDocument = async (id, payload) => (await api.put(`/product-documents/${id}`, payload)).data.data;
 export const deleteProductDocument = async id => (await api.delete(`/product-documents/${id}`)).data.data;
 export const restoreProductDocument = async id => (await api.post(`/product-documents/${id}/restore`)).data.data;
+export const permanentDeleteProductDocument = async id => (await api.delete(`/product-documents/${id}/permanent`)).data.data;
 export const mapProductDocument = async (id, payload) => (await api.post(`/product-documents/${id}/itemcodes`, payload)).data.data;
 export const unmapProductDocument = async (id, itemCode) => (await api.delete(`/product-documents/${id}/itemcodes/${encodeURIComponent(itemCode)}`)).data.data;
 export const createProductDocumentVersion = async (id, payload) => (await api.post(`/product-documents/${id}/versions`, payload)).data.data;
@@ -34,6 +35,7 @@ export const getProductDocumentVersionDetail = async id => (await api.get(`/prod
 export const updateProductDocumentVersion = async (id, payload) => (await api.put(`/product-document-versions/${id}`, payload)).data.data;
 export const deleteProductDocumentVersion = async id => (await api.delete(`/product-document-versions/${id}`)).data.data;
 export const restoreProductDocumentVersion = async id => (await api.post(`/product-document-versions/${id}/restore`)).data.data;
+export const permanentDeleteProductDocumentVersion = async id => (await api.delete(`/product-document-versions/${id}/permanent`)).data.data;
 export const markProductDocumentViewed = async id => (await api.post(`/product-document-versions/${id}/view`)).data.data;
 export const assignProductDocumentAudience = async (id, payload) => { const { data } = await api.post(`/product-document-versions/${id}/audiences`, payload); return { ...data.data, mailSummary: data.mailSummary }; };
 export const removeProductDocumentAudience = async (id, departmentId) => (await api.delete(`/product-document-versions/${id}/audiences/${departmentId}`)).data.data;

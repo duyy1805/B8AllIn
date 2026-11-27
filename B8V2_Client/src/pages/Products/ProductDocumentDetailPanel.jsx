@@ -15,6 +15,8 @@ import {
   getProductDocumentVersionDetail,
   getProducts,
   mapProductDocument,
+  permanentDeleteProductDocument,
+  permanentDeleteProductDocumentVersion,
   removeProductDocumentAudience,
   restoreProductDocument,
   restoreProductDocumentVersion,
@@ -133,6 +135,17 @@ export default function ProductDocumentDetailPanel({
   const editDocument = useActionMutation(values => updateProductDocument(documentId, values), 'Đã cập nhật tài liệu');
   const removeDocument = useActionMutation(() => deleteProductDocument(documentId), 'Đã xóa mềm tài liệu');
   const recoverDocument = useActionMutation(() => restoreProductDocument(documentId), 'Đã khôi phục tài liệu');
+  const purgeDocument = useMutation({
+    mutationFn: () => permanentDeleteProductDocument(documentId),
+    onSuccess: data => {
+      const failedCount=(data?.fileCleanup?.failed?.length || 0)+(data?.fileCleanup?.skipped?.length || 0);
+      if(failedCount) message.warning(`Đã xóa vĩnh viễn tài liệu, nhưng còn ${failedCount} file chưa thể dọn khỏi server.`);
+      else message.success('Đã xóa vĩnh viễn tài liệu và dọn file không còn được sử dụng');
+      refresh();
+      onBack?.();
+    },
+    onError: error => message.error(error.response?.data?.message || error.message)
+  });
   const editVersion = useActionMutation(values => updateProductDocumentVersion(currentVersion.Id, {
     ...values,
     issueDate: values.issueDate?.format('YYYY-MM-DD') || null,
@@ -141,6 +154,17 @@ export default function ProductDocumentDetailPanel({
   }), 'Đã cập nhật phiên bản');
   const removeVersion = useActionMutation(id => deleteProductDocumentVersion(id), 'Đã xóa mềm phiên bản');
   const recoverVersion = useActionMutation(id => restoreProductDocumentVersion(id), 'Đã khôi phục phiên bản');
+  const purgeVersion = useMutation({
+    mutationFn: id => permanentDeleteProductDocumentVersion(id),
+    onSuccess: (data,id) => {
+      const failedCount=(data?.fileCleanup?.failed?.length || 0)+(data?.fileCleanup?.skipped?.length || 0);
+      if(failedCount) message.warning(`Đã xóa vĩnh viễn phiên bản, nhưng còn ${failedCount} file chưa thể dọn khỏi server.`);
+      else message.success('Đã xóa vĩnh viễn phiên bản và dọn file không còn được sử dụng');
+      if(selectedVersionId===id) setSelectedVersionId(null);
+      refresh();
+    },
+    onError: error => message.error(error.response?.data?.message || error.message)
+  });
   const mapMutation = useActionMutation(async ({ itemCodes = [], applicableFrom }) => {
     for (const itemCode of itemCodes) {
       await mapProductDocument(documentId, {
@@ -254,7 +278,17 @@ export default function ProductDocumentDetailPanel({
       <InfoRow label="Trạng thái"><StatusBadge status={document.IsDeleted ? 'DELETED' : document.Status} /></InfoRow>
     </div>
     <div className="drawer-actions">
-      {document.IsDeleted ? isAdmin && <Button type="primary" icon={<RotateCcw size={16} />} onClick={() => recoverDocument.mutate()}>Khôi phục tài liệu</Button> : <>
+      {document.IsDeleted ? isAdmin && <>
+        <Button type="primary" icon={<RotateCcw size={16} />} onClick={() => recoverDocument.mutate()}>Khôi phục tài liệu</Button>
+        <Popconfirm
+          title="Xóa vĩnh viễn tài liệu?"
+          description="Thao tác này không thể khôi phục. Các file không còn được sử dụng ở nơi khác sẽ bị xóa khỏi server."
+          onConfirm={() => purgeDocument.mutate()}
+          okText="Xóa vĩnh viễn"
+          cancelText="Hủy"
+          okButtonProps={{ danger: true, loading: purgeDocument.isPending }}
+        ><Button danger icon={<Trash2 size={16} />}>Xóa vĩnh viễn</Button></Popconfirm>
+      </> : <>
         {hasPermission('PRODUCT_DOCUMENT_EDIT') && <Button icon={<Edit3 size={16} />} onClick={() => {
           masterForm.setFieldsValue({
             documentTypeId: document.DocumentTypeId,
@@ -287,7 +321,17 @@ export default function ProductDocumentDetailPanel({
         <span className="version-card-actions" onClick={event => event.stopPropagation()}>
           {!document.IsDeleted && !item.IsDeleted && hasPermission('PRODUCT_DOCUMENT_VERSION_EDIT') && <Button type="link" size="small" onClick={() => openVersion('editVersion', item)}>Sửa</Button>}
           {!document.IsDeleted && !item.IsDeleted && hasPermission('PRODUCT_DOCUMENT_VERSION_DELETE') && <Popconfirm title="Xóa mềm phiên bản?" onConfirm={() => removeVersion.mutate(item.Id)}><Button type="link" size="small" danger>Xóa</Button></Popconfirm>}
-          {!document.IsDeleted && item.IsDeleted && isAdmin && <Button type="link" size="small" onClick={() => recoverVersion.mutate(item.Id)}>Khôi phục</Button>}
+          {!document.IsDeleted && item.IsDeleted && isAdmin && <>
+            <Button type="link" size="small" onClick={() => recoverVersion.mutate(item.Id)}>Khôi phục</Button>
+            <Popconfirm
+              title="Xóa vĩnh viễn phiên bản?"
+              description="Thao tác này không thể khôi phục. File không còn được sử dụng ở nơi khác sẽ bị xóa khỏi server."
+              onConfirm={() => purgeVersion.mutate(item.Id)}
+              okText="Xóa vĩnh viễn"
+              cancelText="Hủy"
+              okButtonProps={{ danger: true }}
+            ><Button type="link" size="small" danger loading={purgeVersion.isPending && purgeVersion.variables===item.Id}>Xóa vĩnh viễn</Button></Popconfirm>
+          </>}
         </span>
       </span>
     </div>) : <Empty description="Chưa có phiên bản" />}

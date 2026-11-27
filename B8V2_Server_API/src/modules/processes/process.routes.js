@@ -5,6 +5,8 @@ const {authRequired,requirePermissions,requireAnyPermission,requireRoles}=requir
 const assignedProcess=require('./assignedProcess.repository');
 const {getUsersByIds}=require('../master/master.repository');
 const {positiveId,deletedMode,assertVersionDates}=require('../../utils/validation');
+const {canViewProcessResources,canViewAll}=require('../auth/authorization.service');
+const {mapGuideResult,mapGuideDetail}=require('../guides/guide.mapper');
 
 router.use(authRequired);
 
@@ -57,6 +59,29 @@ router.get('/:id/my-versions',requirePermissions('DOCUMENT_ASSIGNED_VIEW'),async
   });
   if(!data.process) return res.status(403).json({success:false,message:'Quy trình không được phân phối cho bộ phận của bạn.'});
   res.json({success:true,data});
+}));
+
+router.get('/:id/guides',asyncHandler(async(req,res)=>{
+  const processId=positiveId(req.params.id,'ProcessId');
+  const relationType=String(req.query.relationType||'').toUpperCase();
+  if(!['GUIDE','FORM'].includes(relationType)) return res.status(400).json({success:false,message:'RelationType phải là GUIDE hoặc FORM.'});
+  if(!await canViewProcessResources(req.user,processId)) return res.status(403).json({success:false,message:'Bạn không được xem tài liệu của quy trình này.'});
+  const manager=canViewAll(req.user);
+  const r=await execProc('B8V2.sp_Guide_GetByProcess',{
+    ProcessId:{type:'int',value:processId},RelationType:{type:'varchar',value:relationType},
+    IncludeHistory:{type:'bit',value:manager},IncludeDeleted:{type:'bit',value:manager}
+  });
+  res.json({success:true,data:mapGuideResult(r)});
+}));
+
+router.post('/:id/guides',requirePermissions('DOCUMENT_CREATE'),asyncHandler(async(req,res)=>{
+  const b=req.body; const relationType=String(b.relationType||'').toUpperCase();
+  const r=await execProc('B8V2.sp_Guide_Create',{
+    ProcessId:{type:'int',value:positiveId(req.params.id,'ProcessId')},RelationType:{type:'varchar',value:relationType},
+    GuideCode:{type:'nvarchar',value:b.guideCode},GuideName:{type:'nvarchar',value:b.guideName},
+    OwnerDepartmentId:{type:'int',value:b.ownerDepartmentId||null},CreatedBy:{type:'int',value:req.user.userId}
+  });
+  res.status(201).json({success:true,data:mapGuideDetail(r)});
 }));
 
 router.get('/:id',requireAnyPermission('DOCUMENT_VIEW_ALL','PROCESS_EDIT','PROCESS_DELETE','PROCESS_VERSION_EDIT','PROCESS_VERSION_DELETE'),asyncHandler(async(req,res)=>{

@@ -9,7 +9,7 @@ const asyncHandler=require('../../utils/asyncHandler');
 const env=require('../../config/env');
 const {getActiveFile}=require('./file.repository');
 const {canViewFile}=require('../auth/authorization.service');
-const {assertProcessVersionActive,assertProductDocumentVersionActive}=require('../../utils/entityState');
+const {assertProcessVersionActive,assertProductDocumentVersionActive,assertGuideVersionActive}=require('../../utils/entityState');
 const notifications=require('../notifications/notification.service');
 
 router.use(authRequired);
@@ -59,6 +59,15 @@ router.post('/product-document-version/:versionId/:fileId',requirePermissions('D
   });
   const mailSummary=before.version?.Status==='EFFECTIVE'?{sent:0,failed:0,skipped:0,errors:[]}:await notifications.notifyVersion({type:'PRODUCT_DOCUMENT_VERSION',versionId,requestedBy:req.user.userId});
   res.json({success:true,data:r.recordset[0],mailSummary});
+}));
+
+router.post('/guide-version/:versionId/:fileId',requirePermissions('DOCUMENT_FILE_UPLOAD'),asyncHandler(async(req,res)=>{
+  const versionId=await assertGuideVersionActive(req.params.versionId);
+  const r=await execProc('B8V2.sp_GuideVersion_AttachFile',{
+    GuideVersionId:{type:'int',value:versionId},FileId:{type:'bigint',value:Number(req.params.fileId)},
+    FileRole:{type:'varchar',value:req.body.fileRole||'OFFICIAL'},UploadedBy:{type:'int',value:req.user.userId}
+  });
+  res.json({success:true,data:r.recordset?.[0]});
 }));
 
 const requireFileView=requireAnyPermission(

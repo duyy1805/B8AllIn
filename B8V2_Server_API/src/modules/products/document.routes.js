@@ -5,6 +5,7 @@ const {authRequired,requirePermissions,requireAnyPermission,requireRoles}=requir
 const {positiveId,deletedMode,versionCode}=require('../../utils/validation');
 const {getUsersByIds}=require('../master/master.repository');
 const management=require('./productManagement.service');
+const permanentDelete=require('./productPermanentDelete.service');
 
 router.use(authRequired);
 
@@ -101,9 +102,16 @@ router.post('/:id/restore',requireRoles('ADMIN'),asyncHandler(async(req,res)=>{
   });
   res.json({success:true,data:r.recordset?.[0]});
 }));
+router.delete('/:id/permanent',requireRoles('ADMIN'),asyncHandler(async(req,res)=>{
+  const data=await permanentDelete.permanentDeleteDocument(
+    positiveId(req.params.id,'DocumentId'),
+    req.user.userId
+  );
+  res.json({success:true,data});
+}));
 router.use((error,req,res,next)=>{
   const number=Number(error?.number||error?.originalError?.info?.number);
-  if([58008,58009,58010].includes(number)) error.status=409;
+  if([58008,58009,58010,58101,58102].includes(number)) error.status=409;
   next(error);
 });
 module.exports=router;
