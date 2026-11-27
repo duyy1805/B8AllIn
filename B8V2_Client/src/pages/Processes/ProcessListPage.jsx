@@ -293,7 +293,7 @@ function AdminProcessListPage() {
       </section>
       <section className="process-table-card">
         <div className="process-filters">
-          <div className="filter-field filter-search"><label>Tìm kiếm</label><Input allowClear prefix={<Search size={17} />} placeholder="Mã hoặc tên quy trình..." value={keyword} onChange={e => setKeyword(e.target.value)} /></div>
+          <div className="filter-field filter-search"><label>Tìm kiếm</label><Input allowClear prefix={<Search size={17} />} placeholder="Mã/tên quy trình, hướng dẫn hoặc biểu mẫu..." value={keyword} onChange={e => setKeyword(e.target.value)} /></div>
           <div className="filter-field"><label>Bộ phận</label><DepartmentSelect allowClear value={departmentId} onChange={setDepartmentId} placeholder="Tất cả bộ phận" /></div>
           <div className="filter-field"><label>Trạng thái</label><Select value={status} options={statusOptions} onChange={setStatus} /></div>
           {isAdmin && <div className="filter-field"><label>Dữ liệu</label><Select value={deletedMode} onChange={setDeletedMode} options={[{value:'ACTIVE',label:'Đang sử dụng'},{value:'DELETED',label:'Đã xóa'},{value:'ALL',label:'Tất cả'}]} /></div>}

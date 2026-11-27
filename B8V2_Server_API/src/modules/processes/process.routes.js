@@ -43,10 +43,14 @@ router.get('/my-documents',requirePermissions('DOCUMENT_ASSIGNED_VIEW'),asyncHan
   });
   const normalizeSearch=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLocaleLowerCase('vi');
   const keyword=normalizeSearch(req.query.keyword).trim();
+  const guideMatches=keyword ? await execProc('B8V2.sp_ProcessGuide_SearchProcessIds',{
+    Keyword:{type:'nvarchar',value:String(req.query.keyword||'').trim()}
+  }) : null;
+  const guideProcessIds=new Set((guideMatches?.recordset||[]).map(item=>Number(item.ProcessId)));
   const receiptStatus=['PENDING','VIEWED','TRAINED'].includes(req.query.receiptStatus)?req.query.receiptStatus:null;
   const data=(r.recordset||[]).filter(item=>{
     const matchesKeyword=!keyword||[item.ProcessCode,item.ProcessName,item.VersionCode]
-      .some(value=>normalizeSearch(value).includes(keyword));
+      .some(value=>normalizeSearch(value).includes(keyword))||guideProcessIds.has(Number(item.ProcessId));
     return matchesKeyword&&(!receiptStatus||item.DeliveryStatus===receiptStatus);
   });
   res.json({success:true,data});

@@ -171,7 +171,7 @@ export default function MyDocumentsPage() {
       </section>
       <section className="process-table-card">
         <div className="process-filters">
-          <div className="filter-field filter-search"><label>Tìm kiếm</label><Input allowClear prefix={<Search size={17} />} placeholder="Mã, tên hoặc phiên bản..." value={keyword} onChange={event => { setKeyword(event.target.value); setSelectedProcessId(null); }} /></div>
+          <div className="filter-field filter-search"><label>Tìm kiếm</label><Input allowClear prefix={<Search size={17} />} placeholder="Quy trình, phiên bản, hướng dẫn hoặc biểu mẫu..." value={keyword} onChange={event => { setKeyword(event.target.value); setSelectedProcessId(null); }} /></div>
           <div className="filter-field"><label>Tiếp nhận</label><Select value={receiptStatus} options={receiptStatusOptions} onChange={value => { setReceiptStatus(value); setSelectedProcessId(null); }} /></div>
         </div>
         <Table className="process-table" rowKey="DepartmentReceiptId" loading={query.isLoading} dataSource={rows} columns={columns} pagination={{ pageSize: 15, showSizeChanger: true, pageSizeOptions: [15, 30, 50] }}
