@@ -25,6 +25,8 @@ PUT /api/processes/:id
 DELETE /api/processes/:id
 POST /api/processes/:id/restore (ADMIN)
 POST /api/processes/:id/versions
+GET /api/processes/:id/guides?relationType=GUIDE|FORM
+POST /api/processes/:id/guides
 
 ## Process versions
 GET /api/process-versions/:id
@@ -71,14 +73,28 @@ POST /api/product-document-versions/:id/restore (ADMIN)
 POST /api/product-document-versions/:id/audiences
 POST /api/product-document-versions/:id/view
 
+## Hướng dẫn và biểu mẫu
+GET /api/guides/:id
+PUT /api/guides/:id
+DELETE /api/guides/:id
+POST /api/guides/:id/restore (ADMIN)
+DELETE /api/guides/:id/permanent (ADMIN, chỉ sau xóa mềm)
+POST /api/guides/:id/versions
+GET /api/guide-versions/:id
+PUT /api/guide-versions/:id
+DELETE /api/guide-versions/:id
+POST /api/guide-versions/:id/restore (ADMIN)
+DELETE /api/guide-versions/:id/permanent (ADMIN, chỉ sau xóa mềm)
+
 ## File
 POST /api/files/upload
 POST /api/files/process-version/:versionId/:fileId
 GET /api/files/:fileId/view
 GET /api/files/:fileId/download
 POST /api/files/product-document-version/:versionId/:fileId
+POST /api/files/guide-version/:versionId/:fileId
 
-Gắn file PDF/SIGNED sẽ tự đưa phiên bản vào hiệu lực. Các endpoint submit/review/publish cũ vẫn được giữ trong server để tương thích ngược nhưng không còn thuộc luồng giao diện chính.
+Gắn file PDF/SIGNED sẽ tự đưa phiên bản quy trình/tài liệu sản phẩm vào hiệu lực. Với Hướng dẫn/Biểu mẫu, file `OFFICIAL` có thể thuộc bất kỳ định dạng nào và sẽ tự đưa phiên bản vào hiệu lực. Các endpoint submit/review/publish cũ vẫn được giữ trong server để tương thích ngược nhưng không còn thuộc luồng giao diện chính.
 
 ## Feedback
 POST /api/feedback/process/:versionId
