@@ -2575,6 +2575,243 @@ input {
   background: #1769dc;
 }
 
+/* Process guides and forms */
+.process-resource-tab {
+  display: grid;
+  gap: 14px;
+}
+
+.process-resource-detail {
+  min-height: 0;
+}
+
+.process-resource-tab--panel,
+.process-resource-detail--panel {
+  min-height: 0;
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.process-resource-detail--panel>.drawer-tabs {
+  min-height: 0;
+  flex: 1;
+}
+
+.resource-detail-header {
+  min-height: 58px;
+  padding: 9px 8px;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px solid #e8edf4;
+  background: #fff;
+}
+
+.resource-detail-header>div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.resource-detail-header span {
+  color: #7b8798;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.resource-detail-header strong {
+  overflow: hidden;
+  color: #17233b;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resource-detail-tabs>.ant-tabs-nav {
+  margin: 0;
+  padding-inline: 12px;
+}
+
+.resource-detail-tabs>.ant-tabs-content-holder {
+  padding: 12px;
+}
+
+.resource-detail-tabs .version-timeline {
+  padding: 0;
+}
+
+.resource-official-upload {
+  margin-top: 10px;
+  padding: 10px;
+  justify-content: flex-start;
+}
+
+.resource-official-upload>div {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.resource-official-upload small {
+  color: #7b8798;
+  font-size: 11px;
+}
+
+.process-resource-list {
+  display: grid;
+  gap: 12px;
+}
+
+.process-resource-card {
+  border: 1px solid #dfe7f1;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fff;
+}
+
+.process-resource-card.is-deleted,
+.resource-version-row.is-deleted {
+  opacity: .65;
+  background: #fafafa;
+}
+
+.process-resource-heading {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+
+.process-resource-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #1677ff;
+  background: #eaf3ff;
+}
+
+.process-resource-heading>div:nth-child(2) {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.process-resource-heading>div:nth-child(2)>span,
+.process-resource-heading small,
+.process-resource-file span,
+.resource-version-row span {
+  color: #758196;
+  font-size: 12px;
+}
+
+.process-resource-heading strong,
+.process-resource-file strong,
+.resource-version-row strong {
+  color: #172033;
+}
+
+.process-resource-file {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f7f9fc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.process-resource-file>div:first-child {
+  min-width: 0;
+  display: grid;
+}
+
+.process-resource-file>div:first-child strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.process-resource-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.process-resource-history {
+  margin-top: 12px;
+  border-top: 1px solid #edf0f5;
+  padding-top: 10px;
+}
+
+.process-resource-history summary {
+  cursor: pointer;
+  color: #4c5b70;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.process-resource-history>div {
+  display: grid;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.resource-version-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.resource-version-row>div:first-child {
+  min-width: 110px;
+  flex: 1;
+  display: grid;
+}
+
+.resource-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.resource-upload .ant-btn {
+  height: 26px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .process-resource-heading {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .process-resource-heading>.ant-tag {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .process-resource-file,
+  .resource-version-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .evidence-actions .file-download-button {
   color: #344054;
   border-color: #cfd6e0;
