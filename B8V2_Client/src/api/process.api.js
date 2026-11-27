@@ -90,6 +90,11 @@ export const getMyProcessDocuments = async (params = {}) => {
   return data.data;
 };
 
+export const searchProcessEntities = async (params = {}) => {
+  const { data } = await api.get('/processes/search', { params });
+  return data.data;
+};
+
 export const getMyAssignedProcessVersions = async (processId) => {
   const { data } = await api.get(`/processes/${processId}/my-versions`);
   return data.data;

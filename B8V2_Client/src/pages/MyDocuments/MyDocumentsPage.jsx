@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Button, Empty, Form, Input, List, Modal, Progress, Select, Skeleton, Space, Table, Tabs, Upload, message } from 'antd';
-import { BookOpen, ClipboardList, Clock3, Eye, FileCheck2, FileText, GraduationCap, History, Layers3, Paperclip, Search, ShieldCheck, UploadCloud, X } from 'lucide-react';
+import { BookOpen, ClipboardList, Clock3, Eye, FileCheck2, FileText, GraduationCap, History, Layers3, Paperclip, ShieldCheck, UploadCloud, X } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import {
@@ -15,6 +15,7 @@ import FileViewerButton from '../../components/FileViewerButton';
 import StatusBadge from '../../components/StatusBadge';
 import { useAuth } from '../../auth/AuthProvider';
 import ProcessResourcesTab from '../../components/ProcessResourcesTab';
+import ProcessSearchBox from '../../components/ProcessSearchBox';
 
 const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx', '.xls', '.xlsx'];
 const maxFileSize = 50 * 1024 * 1024;
@@ -171,7 +172,7 @@ export default function MyDocumentsPage() {
       </section>
       <section className="process-table-card">
         <div className="process-filters">
-          <div className="filter-field filter-search"><label>Tìm kiếm</label><Input allowClear prefix={<Search size={17} />} placeholder="Quy trình, phiên bản, hướng dẫn hoặc biểu mẫu..." value={keyword} onChange={event => { setKeyword(event.target.value); setSelectedProcessId(null); }} /></div>
+          <div className="filter-field filter-search"><label>Tìm kiếm</label><ProcessSearchBox value={keyword} onChange={value => { setKeyword(value); setSelectedProcessId(null); }} onSelectResult={result => { setSelectedProcessId(Number(result.ProcessId)); setDrawerTab(result.EntityType === 'PROCESS' ? 'overview' : result.EntityType === 'GUIDE' ? 'guides' : 'forms'); setSelectedResource(result.EntityType === 'PROCESS' ? null : { guideId: Number(result.EntityId), relationType: result.EntityType }); }} /></div>
           <div className="filter-field"><label>Tiếp nhận</label><Select value={receiptStatus} options={receiptStatusOptions} onChange={value => { setReceiptStatus(value); setSelectedProcessId(null); }} /></div>
         </div>
         <Table className="process-table" rowKey="DepartmentReceiptId" loading={query.isLoading} dataSource={rows} columns={columns} pagination={{ pageSize: 15, showSizeChanger: true, pageSizeOptions: [15, 30, 50] }}

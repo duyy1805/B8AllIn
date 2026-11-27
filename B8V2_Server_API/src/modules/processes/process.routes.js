@@ -34,6 +34,20 @@ router.post('/',requirePermissions('DOCUMENT_CREATE'),asyncHandler(async(req,res
   res.status(201).json({success:true,data:r.recordset[0]});
 }));
 
+router.get('/search',asyncHandler(async(req,res)=>{
+  const keyword=String(req.query.q||'').trim();
+  if(keyword.length<2) return res.json({success:true,data:[]});
+  const entityType=String(req.query.type||'ALL').trim().toUpperCase();
+  if(!['ALL','PROCESS','GUIDE','FORM'].includes(entityType)) return res.status(400).json({success:false,message:'Loại tìm kiếm không hợp lệ.'});
+  const limit=Math.min(30,Math.max(1,Number.parseInt(req.query.limit,10)||15));
+  const r=await execProc('B8V2.sp_Process_Search',{
+    Keyword:{type:'nvarchar',value:keyword},EntityType:{type:'varchar',value:entityType},
+    CanViewAll:{type:'bit',value:canViewAll(req.user)},DepartmentId:{type:'int',value:req.user.departmentId||null},
+    Limit:{type:'int',value:limit}
+  });
+  res.json({success:true,data:r.recordset||[]});
+}));
+
 router.get('/my-documents',requirePermissions('DOCUMENT_ASSIGNED_VIEW'),asyncHandler(async(req,res)=>{
   const r=await execProc('B8V2.sp_Process_GetMyDocuments',{
     UserId:{type:'int',value:req.user.userId},

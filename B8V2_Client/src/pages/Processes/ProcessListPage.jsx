@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button, DatePicker, Empty, Form, Input, Modal, Pagination, Popconfirm, Progress, Select, Skeleton, Table, Tabs, Tooltip, message } from 'antd';
-import { BookOpen, ChevronRight, CircleEllipsis, ClipboardList, Clock3, Edit3, Eye, FileCheck2, FileClock, FilePlus2, FileText, GraduationCap, History, Layers3, MessageSquareText, Paperclip, RotateCcw, Search, ShieldCheck, Trash2, Upload, UsersRound, X } from 'lucide-react';
+import { BookOpen, ChevronRight, CircleEllipsis, ClipboardList, Clock3, Edit3, Eye, FileCheck2, FileClock, FilePlus2, FileText, GraduationCap, History, Layers3, MessageSquareText, Paperclip, RotateCcw, ShieldCheck, Trash2, Upload, UsersRound, X } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { assignProcessAudience, createProcess, createProcessVersion, deleteProcess, deleteProcessTrainingEvidence, deleteProcessVersion, getProcessDepartmentProgress, getProcessDetail, getProcesses, getProcessVersionDetail, publishProcessVersion, removeProcessAudience, restoreProcess, restoreProcessVersion, updateProcess, updateProcessVersion } from '../../api/process.api';
@@ -13,6 +13,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import MyDocumentsPage from '../MyDocuments/MyDocumentsPage';
 import { showMailNotification } from '../../utils/mailNotification';
 import ProcessResourcesTab from '../../components/ProcessResourcesTab';
+import ProcessSearchBox from '../../components/ProcessSearchBox';
 
 const PAGE_SIZE = 10;
 const statusOptions = [
@@ -293,7 +294,7 @@ function AdminProcessListPage() {
       </section>
       <section className="process-table-card">
         <div className="process-filters">
-          <div className="filter-field filter-search"><label>Tìm kiếm</label><Input allowClear prefix={<Search size={17} />} placeholder="Mã/tên quy trình, hướng dẫn hoặc biểu mẫu..." value={keyword} onChange={e => setKeyword(e.target.value)} /></div>
+          <div className="filter-field filter-search"><label>Tìm kiếm</label><ProcessSearchBox value={keyword} onChange={setKeyword} onSelectResult={result => { setSelectedProcessId(Number(result.ProcessId)); setSelectedVersionId(null); setDrawerTab(result.EntityType === 'PROCESS' ? 'overview' : result.EntityType === 'GUIDE' ? 'guides' : 'forms'); setSelectedResource(result.EntityType === 'PROCESS' ? null : { guideId: Number(result.EntityId), relationType: result.EntityType }); }} /></div>
           <div className="filter-field"><label>Bộ phận</label><DepartmentSelect allowClear value={departmentId} onChange={setDepartmentId} placeholder="Tất cả bộ phận" /></div>
           <div className="filter-field"><label>Trạng thái</label><Select value={status} options={statusOptions} onChange={setStatus} /></div>
           {isAdmin && <div className="filter-field"><label>Dữ liệu</label><Select value={deletedMode} onChange={setDeletedMode} options={[{value:'ACTIVE',label:'Đang sử dụng'},{value:'DELETED',label:'Đã xóa'},{value:'ALL',label:'Tất cả'}]} /></div>}
