@@ -58,3 +58,4 @@ client/public/uploads/
 !B8V2_Server_API/database/tests/12_test_guide_permanent_delete.sql
 !B8V2_Server_API/database/tests/13_test_process_search_guides_forms.sql
 !B8V2_Server_API/database/tests/14_test_unified_process_search.sql
+!B8V2_Server_API/database/migrations/20261128_*.sql

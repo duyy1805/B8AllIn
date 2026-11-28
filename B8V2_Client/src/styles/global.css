@@ -638,6 +638,18 @@ input {
   font-size: 17px;
 }
 
+.drawer-header-copy .drawer-product-name {
+  display: block;
+  max-width: 330px;
+  margin-top: 3px;
+  overflow: hidden;
+  color: #526075;
+  font-size: 12px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .drawer-header-actions {
   display: flex;
   align-items: center;
