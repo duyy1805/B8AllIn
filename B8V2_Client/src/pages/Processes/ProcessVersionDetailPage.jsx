@@ -85,7 +85,7 @@ export default function ProcessVersionDetailPage() {
           <Descriptions column={{ xs: 1, md: 2 }}>
             <Descriptions.Item label="Quy trình">{v.ProcessName}</Descriptions.Item>
             <Descriptions.Item label="Trạng thái"><StatusBadge status={v.Status} /></Descriptions.Item>
-            <Descriptions.Item label="Ngày ban hành">{v.IssueDate || '-'}</Descriptions.Item>
+            <Descriptions.Item label="Ngày phê duyệt">{v.IssueDate || '-'}</Descriptions.Item>
             <Descriptions.Item label="Ngày hiệu lực">{v.EffectiveDate || '-'}</Descriptions.Item>
             <Descriptions.Item label="Thay đổi" span={2}>{v.ChangeSummary || '-'}</Descriptions.Item>
           </Descriptions>

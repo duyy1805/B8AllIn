@@ -422,7 +422,7 @@ export default function ProductDocumentDetailPanel({
       <Form form={versionForm} layout="vertical" onFinish={modal === 'editVersion' ? editVersion.mutate : createVersion.mutate}>
         <Form.Item name="versionCode" label="Phiên bản" rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập phiên bản' }]}><Input maxLength={50} placeholder="Ví dụ: A, Rev.01, 2026-Q3..." /></Form.Item>
         <div className="form-grid-2">
-          <Form.Item name="issueDate" label="Ngày ban hành"><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item>
+          <Form.Item name="issueDate" label="Ngày phê duyệt"><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item>
           <Form.Item name="effectiveDate" label="Ngày hiệu lực" rules={[{ required: true }]}><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item>
         </div>
         {modal === 'editVersion' && <Form.Item name="expiryDate" label="Ngày hết hạn"><DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item>}

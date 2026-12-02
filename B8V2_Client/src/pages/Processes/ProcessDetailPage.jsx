@@ -101,10 +101,10 @@ export default function ProcessDetailPage() {
           <Form.Item name="title" label="Tiêu đề">
             <Input />
           </Form.Item>
-          <Form.Item name="issueDate" label="Ngày ban hành">
+          <Form.Item name="issueDate" label="Ngày phê duyệt">
             <DatePicker style={{ width: '100%' }} />
           </Form.Item>
-          <Form.Item name="effectiveDate" label="Ngày hiệu lực" dependencies={['issueDate']} rules={[{ required: true, message: 'Vui lòng chọn ngày hiệu lực' }, ({ getFieldValue }) => ({ validator(_, value) { return !value || !getFieldValue('issueDate') || !value.isBefore(getFieldValue('issueDate'), 'day') ? Promise.resolve() : Promise.reject(new Error('Ngày hiệu lực không được trước ngày ban hành')); } })]}>
+          <Form.Item name="effectiveDate" label="Ngày hiệu lực" dependencies={['issueDate']} rules={[{ required: true, message: 'Vui lòng chọn ngày hiệu lực' }, ({ getFieldValue }) => ({ validator(_, value) { return !value || !getFieldValue('issueDate') || !value.isBefore(getFieldValue('issueDate'), 'day') ? Promise.resolve() : Promise.reject(new Error('Ngày hiệu lực không được trước Ngày phê duyệt')); } })]}>
             <DatePicker style={{ width: '100%' }} />
           </Form.Item>
           <Form.Item name="changeSummary" label="Nội dung thay đổi">

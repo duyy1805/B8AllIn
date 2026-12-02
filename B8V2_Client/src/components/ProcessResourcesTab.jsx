@@ -25,7 +25,7 @@ function VersionFields({ includeExpiry=false }) {
     <Form.Item name="versionCode" label="Mã phiên bản" rules={[{required:true,whitespace:true,message:'Vui lòng nhập mã phiên bản'}]}><Input maxLength={50} /></Form.Item>
     <Form.Item name="title" label="Tiêu đề"><Input maxLength={255} /></Form.Item>
     <div className="form-grid-2">
-      <Form.Item name="issueDate" label="Ngày ban hành"><DatePicker format="DD/MM/YYYY" style={{width:'100%'}} /></Form.Item>
+      <Form.Item name="issueDate" label="Ngày phê duyệt"><DatePicker format="DD/MM/YYYY" style={{width:'100%'}} /></Form.Item>
       <Form.Item name="effectiveDate" label="Ngày hiệu lực" rules={[{required:true,message:'Vui lòng chọn ngày hiệu lực'}]}><DatePicker format="DD/MM/YYYY" style={{width:'100%'}} /></Form.Item>
     </div>
     {includeExpiry && <Form.Item name="expiryDate" label="Ngày hết hiệu lực"><DatePicker format="DD/MM/YYYY" style={{width:'100%'}} /></Form.Item>}
