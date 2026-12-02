@@ -32,6 +32,7 @@ import FileDownloadButton from '../../components/FileDownloadButton';
 import StatusBadge from '../../components/StatusBadge';
 
 const formatDate = value => value ? dayjs(value).format('DD/MM/YYYY') : '—';
+const formatDateTime = value => value ? dayjs(value).format('DD/MM/YYYY HH:mm') : '—';
 const toDate = value => value ? dayjs(value) : null;
 const masterStatuses = [
   { value: 'ACTIVE', label: 'Đang hoạt động' },
@@ -54,6 +55,7 @@ export default function ProductDocumentDetailPanel({
 }) {
   const qc = useQueryClient();
   const { hasPermission, hasRole } = useAuth();
+  const canViewUploadTime = hasPermission('DOCUMENT_UPLOAD_TIME_VIEW');
   const isAdmin = hasRole('ADMIN');
   const [selectedVersionId, setSelectedVersionId] = useState(null);
   const [modal, setModal] = useState(null);
@@ -338,7 +340,7 @@ export default function ProductDocumentDetailPanel({
     {!document.IsDeleted && hasPermission('DOCUMENT_VERSION_CREATE') && <Button block icon={<FilePlus2 size={16} />} onClick={() => openVersion('createVersion')}>Thêm phiên bản</Button>}
     {!document.IsDeleted && currentVersion && !currentVersion.IsDeleted && <div className="product-version-files">
       {(versionDetail.data?.files || []).map(file => <div className="drawer-file-row" key={file.FileId}>
-        <div><strong>{file.OriginalName}</strong><span>{file.FileRole || 'PDF'}</span></div>
+        <div><strong>{file.OriginalName}</strong><span>{file.FileRole || 'PDF'}{canViewUploadTime && file.UploadedAt ? ` · Tải lên ${formatDateTime(file.UploadedAt)}` : ''}</span></div>
         <Space><FileViewerButton file={file} label="Xem" /><FileDownloadButton file={file} label="Tải" /></Space>
       </div>)}
       {currentVersion.Status === 'DRAFT' && hasPermission('DOCUMENT_FILE_UPLOAD') && <div className="drawer-upload">

@@ -39,4 +39,9 @@ function normalizeFileRecords(records) {
   return (records || []).map(normalizeFileRecord);
 }
 
-module.exports = { normalizeFilenameEncoding, normalizeFileRecord, normalizeFileRecords };
+function hideUploadTime(records, canViewUploadTime) {
+  if (canViewUploadTime) return records || [];
+  return (records || []).map(({ UploadedAt, ...record }) => record);
+}
+
+module.exports = { normalizeFilenameEncoding, normalizeFileRecord, normalizeFileRecords, hideUploadTime };

@@ -231,6 +231,7 @@ function AdminProcessListPage() {
   const canDeleteProcess = hasPermission('PROCESS_DELETE');
   const canEditVersion = hasPermission('PROCESS_VERSION_EDIT');
   const canDeleteVersion = hasPermission('PROCESS_VERSION_DELETE');
+  const canViewUploadTime = hasPermission('DOCUMENT_UPLOAD_TIME_VIEW');
   const isAdmin = hasRole('ADMIN');
   const openProcessEdit = () => {
     processEditForm.setFieldsValue({ processCode:process?.ProcessCode,processName:process?.ProcessName,ownerDepartmentId:process?.OwnerDepartmentId,status:process?.Status });
@@ -258,7 +259,7 @@ function AdminProcessListPage() {
       <DetailItem icon={ShieldCheck} label="Trạng thái"><StatusBadge status={process?.IsDeleted || version?.IsDeleted ? 'DELETED' : version?.Status || process?.Status} /></DetailItem>
     </div>
     {version && <div className="drawer-section drawer-progress-section"><div className="drawer-section-title"><Eye size={16} /> Tiến độ tiếp nhận</div>{progressQuery.data?.summary?.TotalDepartments ? <><div className="progress-label"><span>Đã xem</span><strong>{progressQuery.data.summary.ViewedDepartments || 0}/{progressQuery.data.summary.TotalDepartments}</strong></div><Progress percent={Math.round(((progressQuery.data.summary.ViewedDepartments || 0) / progressQuery.data.summary.TotalDepartments) * 100)} showInfo={false} size="small" /><div className="progress-label"><span>Đã đào tạo</span><strong>{progressQuery.data.summary.TrainedDepartments || 0}/{progressQuery.data.summary.TotalDepartments}</strong></div><Progress status="success" percent={Math.round(((progressQuery.data.summary.TrainedDepartments || 0) / progressQuery.data.summary.TotalDepartments) * 100)} showInfo={false} size="small" /></> : <span className="muted-note">Chưa có dữ liệu người nhận.</span>}</div>}
-    {!process?.IsDeleted && !version?.IsDeleted && files.length > 0 && <div className="drawer-section drawer-file-section"><div className="drawer-section-title"><FileText size={16} /> Tài liệu đính kèm</div>{files.map(file => <div className="drawer-file-row" key={file.FileId}><div><strong>{file.OriginalName}</strong><span>{file.FileRole || 'PDF'}</span></div><FileViewerButton file={file} /></div>)}</div>}
+    {!process?.IsDeleted && !version?.IsDeleted && files.length > 0 && <div className="drawer-section drawer-file-section"><div className="drawer-section-title"><FileText size={16} /> Tài liệu đính kèm</div>{files.map(file => <div className="drawer-file-row" key={file.FileId}><div><strong>{file.OriginalName}</strong><span>{file.FileRole || 'PDF'}{canViewUploadTime && file.UploadedAt ? ` · Tải lên ${formatDateTime(file.UploadedAt)}` : ''}</span></div><FileViewerButton file={file} /></div>)}</div>}
     <div className="drawer-actions">
       {process?.IsDeleted ? isAdmin && <Button type="primary" icon={<RotateCcw size={17} />} loading={restoreProcessMutation.isPending} onClick={() => restoreProcessMutation.mutate()}>Khôi phục quy trình</Button> : <>
         {canEditProcess && <Button icon={<Edit3 size={17} />} onClick={openProcessEdit}>Sửa thông tin quy trình</Button>}

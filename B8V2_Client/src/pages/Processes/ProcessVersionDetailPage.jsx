@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Card, Descriptions, Form, Modal, Table, message } from 'antd';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
+import dayjs from 'dayjs';
 import { FileCheck2, ShieldCheck } from 'lucide-react';
 import {
   assignProcessAudience,
@@ -34,6 +35,14 @@ export default function ProcessVersionDetailPage() {
   const audiences = data.audiences || [];
   const activeAudiences = audiences.filter(item => item.IsActive);
   const files = data.files || [];
+  const canViewUploadTime = hasPermission('DOCUMENT_UPLOAD_TIME_VIEW');
+  const fileColumns = [
+    { title: 'Tên file', dataIndex: 'OriginalName' },
+    { title: 'Vai trò', dataIndex: 'FileRole', width: 120 },
+    { title: 'Dung lượng', dataIndex: 'FileSize', width: 120 },
+    ...(canViewUploadTime ? [{ title: 'Thời gian tải lên', dataIndex: 'UploadedAt', width: 180, render: value => value ? dayjs(value).format('DD/MM/YYYY HH:mm') : '—' }] : []),
+    { title: 'Thao tác', width: 130, render: (_, file) => <FileViewerButton file={file} /> }
+  ];
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ['process-version', id] });
   const publishMutation = useMutation({ mutationFn: () => publishProcessVersion(id), onSuccess: result => { message.success('Đã phát hành phiên bản quy trình'); showMailNotification(result.mailSummary); invalidate(); }, onError: error => message.error(error.response?.data?.message || error.message) });
@@ -102,12 +111,7 @@ export default function ProcessVersionDetailPage() {
           rowKey="FileId"
           dataSource={files}
           pagination={false}
-          columns={[
-            { title: 'Tên file', dataIndex: 'OriginalName' },
-            { title: 'Vai trò', dataIndex: 'FileRole', width: 120 },
-            { title: 'Dung lượng', dataIndex: 'FileSize', width: 120 },
-            { title: 'Thao tác', width: 130, render: (_, file) => <FileViewerButton file={file} /> }
-          ]}
+          columns={fileColumns}
         />
       </Card>
 

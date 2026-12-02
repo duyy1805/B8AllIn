@@ -73,7 +73,8 @@ router.get('/my-documents',requirePermissions('DOCUMENT_ASSIGNED_VIEW'),asyncHan
 router.get('/:id/my-versions',requirePermissions('DOCUMENT_ASSIGNED_VIEW'),asyncHandler(async(req,res)=>{
   if(!req.user.departmentId) return res.status(403).json({success:false,message:'Tài khoản không thuộc bộ phận hợp lệ.'});
   const data=await assignedProcess.getAssignedProcessVersions({
-    processId:Number(req.params.id),departmentId:Number(req.user.departmentId)
+    processId:Number(req.params.id),departmentId:Number(req.user.departmentId),
+    canViewUploadTime:(req.user.roles||[]).includes('ADMIN') || (req.user.permissions||[]).includes('DOCUMENT_UPLOAD_TIME_VIEW')
   });
   if(!data.process) return res.status(403).json({success:false,message:'Quy trình không được phân phối cho bộ phận của bạn.'});
   res.json({success:true,data});

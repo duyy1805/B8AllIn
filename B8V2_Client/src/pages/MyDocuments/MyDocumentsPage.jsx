@@ -35,6 +35,7 @@ function DetailItem({ icon: Icon, label, children }) {
 export default function MyDocumentsPage() {
   const qc = useQueryClient();
   const { hasPermission } = useAuth();
+  const canViewUploadTime = hasPermission('DOCUMENT_UPLOAD_TIME_VIEW');
   const [selectedProcessId, setSelectedProcessId] = useState(null);
   const [drawerTab, setDrawerTab] = useState('overview');
   const [selectedResource, setSelectedResource] = useState(null);
@@ -137,7 +138,7 @@ export default function MyDocumentsPage() {
     </div>
     {currentFiles.length > 0 && <div className="drawer-section drawer-file-section">
       <div className="drawer-section-title"><FileText size={16} /> Tài liệu đính kèm</div>
-      {currentFiles.map(file => <div className="drawer-file-row" key={file.FileId}><div><strong>{file.OriginalName}</strong><span>{file.FileRole || 'PDF'}</span></div><Space><FileViewerButton file={file} label="Xem" onOpened={() => viewMutation.mutateAsync(selected.ProcessVersionId)} /><FileDownloadButton file={file} label="Tải" /></Space></div>)}
+      {currentFiles.map(file => <div className="drawer-file-row" key={file.FileId}><div><strong>{file.OriginalName}</strong><span>{file.FileRole || 'PDF'}{canViewUploadTime && file.UploadedAt ? ` · Tải lên ${formatDateTime(file.UploadedAt)}` : ''}</span></div><Space><FileViewerButton file={file} label="Xem" onOpened={() => viewMutation.mutateAsync(selected.ProcessVersionId)} /><FileDownloadButton file={file} label="Tải" /></Space></div>)}
     </div>}
     <div className="drawer-actions user-receipt-actions">
       {selected.DeliveryStatus === 'PENDING' && <span className="muted-note">Mở tài liệu để ghi nhận bộ phận đã xem.</span>}

@@ -1,7 +1,7 @@
 const { getPool, sql } = require('../../config/db');
 const env = require('../../config/env');
 const { safeIdentifier: I } = require('../../utils/sqlName');
-const { normalizeFileRecords } = require('../../utils/filenameEncoding');
+const { normalizeFileRecords, hideUploadTime } = require('../../utils/filenameEncoding');
 
 function departmentTable() {
   const master = env.master;
@@ -12,7 +12,7 @@ function paymentName(alias) {
   return `NULLIF(LTRIM(RTRIM(${alias}.${I(env.master.depPaymentName)})),N'')`;
 }
 
-async function getAssignedProcessVersions({ processId, departmentId }) {
+async function getAssignedProcessVersions({ processId, departmentId, canViewUploadTime = false }) {
   if (!Number.isSafeInteger(processId) || processId < 1 || !Number.isSafeInteger(departmentId) || departmentId < 1) {
     const error = new Error('Thông tin quy trình hoặc bộ phận không hợp lệ.'); error.status = 400; throw error;
   }
@@ -55,7 +55,7 @@ async function getAssignedProcessVersions({ processId, departmentId }) {
       ORDER BY version.VersionNo DESC;
 
       SELECT link.ProcessVersionId,link.FileId,link.FileRole,fileStore.OriginalName,
-             fileStore.MimeType,fileStore.FileSize
+             fileStore.MimeType,fileStore.FileSize,fileStore.UploadedAt
       FROM [B8V2].[ProcessVersionFile] link
       JOIN [B8V2].[FileStore] fileStore ON fileStore.Id=link.FileId AND fileStore.IsActive=1
       JOIN [B8V2].[ProcessVersion] version ON version.Id=link.ProcessVersionId
@@ -71,7 +71,7 @@ async function getAssignedProcessVersions({ processId, departmentId }) {
         );
     `);
   const process = result.recordsets?.[0]?.[0] || null;
-  const files = normalizeFileRecords(result.recordsets?.[2]);
+  const files = hideUploadTime(normalizeFileRecords(result.recordsets?.[2]), canViewUploadTime);
   return {
     process,
     versions: (result.recordsets?.[1] || []).map(version => ({
