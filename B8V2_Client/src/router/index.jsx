@@ -1,3 +1,4 @@
+import LegacyDocumentsPage from '../pages/Legacy/LegacyDocumentsPage';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import ProtectedRoute from '../auth/ProtectedRoute';
 import AppLayout from '../layouts/AppLayout';
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
           { path: '/', element: <DashboardPage /> },
           { path: '/processes', element: <ProcessListPage /> },
           { path: '/products', element: <ProductManagementPage /> },
+          { path: '/legacy-documents', element: <LegacyDocumentsPage /> },
           { path: '/processes/:id', element: <ProcessDetailPage /> },
           { path: '/process-versions/:id', element: <ProcessVersionDetailPage /> },
           { path: '/my-documents', element: <Navigate to="/processes" replace /> },

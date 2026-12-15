@@ -3246,3 +3246,24 @@ input {
   gap: 8px;
   border-top: 1px solid #edf1f5;
 }
+
+/* Legacy documents share the process page shell and table styling. */
+.legacy-filters {
+  grid-template-columns: minmax(240px, 1fr) minmax(180px, 260px);
+}
+@media (max-width: 680px) {
+  .legacy-filters { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A shared detail column for legacy results from any document page. */
+.legacy-panel-layout.has-legacy-panel { display: grid; grid-template-columns: minmax(0, 1fr) 370px; align-items: start; }
+.legacy-panel-content { min-width: 0; }
+.has-legacy-panel .legacy-panel-content .process-workspace.has-drawer { grid-template-columns: minmax(0, 1fr); }
+.has-legacy-panel .legacy-panel-content .process-workspace > .process-drawer { display: none; }
+.legacy-panel-notice { padding-top: 16px; }
+.legacy-panel-actions { padding-top: 16px; padding-bottom: 20px; display: grid; gap: 10px; }
+.legacy-version-detail { padding-top: 8px; display: grid; gap: 12px; }
+.legacy-version-detail > h3 { margin: 0; color: #253047; font-size: 14px; }
+.legacy-document-panel .version-card:focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; }
+@media (max-width: 1380px) { .legacy-panel-layout.has-legacy-panel { grid-template-columns: minmax(0, 1fr) 350px; } }
+@media (max-width: 1050px) { .legacy-panel-layout.has-legacy-panel { display: block; } }

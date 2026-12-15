@@ -12,6 +12,7 @@ import {
 } from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
+import { LegacyPanelProvider } from '../components/LegacyPanelProvider';
 
 const { Header, Sider, Content } = Layout;
 
@@ -22,6 +23,7 @@ export default function AppLayout() {
   const { user, logout, hasPermission } = useAuth();
 
   const selectedKey =
+    location.pathname.startsWith('/legacy-documents') ? '/legacy-documents' :
     location.pathname.startsWith('/processes') ? '/processes' :
       location.pathname.startsWith('/products') ? '/products' :
       location.pathname.startsWith('/my-documents') ? '/processes' :
@@ -30,6 +32,7 @@ export default function AppLayout() {
 
   const items = [
     { key: '/', icon: <DashboardOutlined />, label: 'Dashboard' },
+    ...(hasPermission('LEGACY_DOCUMENT_VIEW') ? [{ key: '/legacy-documents', icon: <FileTextOutlined />, label: 'Tài liệu cũ' }] : []),
     ...(['DOCUMENT_VIEW_ALL','DOCUMENT_ASSIGNED_VIEW','PROCESS_EDIT','PROCESS_DELETE','PROCESS_VERSION_EDIT','PROCESS_VERSION_DELETE'].some(permission => hasPermission(permission)) ? [{ key: '/processes', icon: <FileTextOutlined />, label: 'Quy trình' }] : []),
     ...(['DOCUMENT_VIEW_ALL','DOCUMENT_ASSIGNED_VIEW','PRODUCT_SYNC','PRODUCT_REQUIREMENT_MANAGE','PRODUCT_CUSTOMER_ASSIGN','PRODUCT_GROUP_MANAGE','PRODUCT_MANAGE','PRODUCT_EDIT','PRODUCT_DELETE','DOCUMENT_CREATE','PRODUCT_DOCUMENT_EDIT','PRODUCT_DOCUMENT_DELETE','PRODUCT_DOCUMENT_VERSION_EDIT','PRODUCT_DOCUMENT_VERSION_DELETE'].some(permission => hasPermission(permission)) ? [{ key: '/products', icon: <AppstoreOutlined />, label: 'Sản phẩm' }] : []),
     ...(['RBAC_VIEW','PRODUCT_CUSTOMER_TEMPLATE_MANAGE','PRODUCTION_PROCESS_MANAGE'].some(permission => hasPermission(permission)) ? [{ key: '/settings/users', icon: <SettingOutlined />, label: 'Cấu hình' }] : [])
@@ -81,7 +84,7 @@ export default function AppLayout() {
         </Header>
 
         <Content className="app-content">
-          <Outlet />
+          <LegacyPanelProvider key={location.pathname}><Outlet /></LegacyPanelProvider>
         </Content>
       </Layout>
     </Layout>

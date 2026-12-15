@@ -17,6 +17,7 @@ DELETE /api/roles/users/:userId/:roleCode
 
 ## Processes
 GET /api/processes
+GET /api/processes/search?q=...&type=ALL|PROCESS|GUIDE|FORM&limit=15
 POST /api/processes
 GET /api/processes/my-documents
 GET /api/processes/:id/my-versions
@@ -103,3 +104,19 @@ POST /api/feedback/product/:versionId
 
 ## Dashboard
 GET /api/dashboard
+
+## Tài liệu hệ thống cũ (đọc trực tiếp dbo)
+
+JWT + `LEGACY_DOCUMENT_VIEW`: `GET /api/legacy-documents?q=&type=ALL&scope=ALL&page=1`,
+`GET /api/legacy-documents/:key`, `GET /api/legacy-documents/versions/:key/view`.
+Khóa phải kèm loại, ví dụ `PROCESS:123` (URL encode dấu hai chấm).
+Process search nhận thêm `source=ALL|CURRENT|LEGACY`, kết quả trả `Source`.
+Không trả đường dẫn vật lý. Xem [hướng dẫn](LEGACY_ARCHIVE.md).
+
+### Xóa tài liệu cũ
+
+Cần JWT + `LEGACY_DOCUMENT_VIEW` + `LEGACY_DOCUMENT_DELETE`:
+- `DELETE /api/legacy-documents/:key`: xóa hẳn hồ sơ, mọi phiên bản và dữ liệu phụ thuộc.
+- `DELETE /api/legacy-documents/versions/:key`: xóa hẳn một phiên bản và dữ liệu phụ thuộc.
+Khóa kèm loại như `PRODUCT:123`, `PROCESS:123` (encode URL). Trả `Deleted`,
+`Permanent=true`, `Scope`, `AffectedRows`; ID đã xóa/không tồn tại trả 404. Không xóa PDF vật lý.

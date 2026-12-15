@@ -27,6 +27,7 @@ app.use('/api/master',require('./modules/master/master.routes'));
 app.use('/api/notifications',require('./modules/notifications/notification.routes'));
 app.use('/api/roles',require('./modules/roles/role.routes'));
 app.use('/api/processes',require('./modules/processes/process.routes'));
+app.use('/api/legacy-documents',require('./modules/legacy/legacy.routes'));
 app.use('/api/process-versions',require('./modules/processes/processVersion.routes'));
 app.use('/api/process-training-evidence',require('./modules/processes/processTraining.routes'));
 app.use('/api/guides',require('./modules/guides/guide.routes'));

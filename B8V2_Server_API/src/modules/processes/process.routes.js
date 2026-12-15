@@ -7,6 +7,7 @@ const {getUsersByIds}=require('../master/master.repository');
 const {positiveId,deletedMode,assertVersionDates}=require('../../utils/validation');
 const {canViewProcessResources,canViewAll}=require('../auth/authorization.service');
 const {mapGuideResult,mapGuideDetail}=require('../guides/guide.mapper');
+const legacy=require('../legacy/legacy.repository');
 
 router.use(authRequired);
 
@@ -39,13 +40,16 @@ router.get('/search',asyncHandler(async(req,res)=>{
   if(keyword.length<2) return res.json({success:true,data:[]});
   const entityType=String(req.query.type||'ALL').trim().toUpperCase();
   if(!['ALL','PROCESS','GUIDE','FORM'].includes(entityType)) return res.status(400).json({success:false,message:'Loại tìm kiếm không hợp lệ.'});
+  const source=String(req.query.source||'ALL').toUpperCase();
+  if(!['ALL','CURRENT','LEGACY'].includes(source)) return res.status(400).json({success:false,message:'Nguồn tìm kiếm không hợp lệ.'});
+  if(source==='LEGACY'&&!legacy.canViewLegacy(req.user)) return res.status(403).json({success:false,message:'Bạn không có quyền xem tài liệu cũ.'});
   const limit=Math.min(30,Math.max(1,Number.parseInt(req.query.limit,10)||15));
-  const r=await execProc('B8V2.sp_Process_Search',{
+  const [r,oldRows]=await Promise.all([source==='LEGACY'?{recordset:[]}:execProc('B8V2.sp_Process_Search',{
     Keyword:{type:'nvarchar',value:keyword},EntityType:{type:'varchar',value:entityType},
     CanViewAll:{type:'bit',value:canViewAll(req.user)},DepartmentId:{type:'int',value:req.user.departmentId||null},
     Limit:{type:'int',value:limit}
-  });
-  res.json({success:true,data:r.recordset||[]});
+  }),source!=='CURRENT'&&legacy.canViewLegacy(req.user)?legacy.search({keyword,type:entityType,scope:'PROCESS',limit}):[]]);
+  res.json({success:true,data:legacy.mergeSearch(r.recordset||[],oldRows,limit)});
 }));
 
 router.get('/my-documents',requirePermissions('DOCUMENT_ASSIGNED_VIEW'),asyncHandler(async(req,res)=>{
