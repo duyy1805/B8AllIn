@@ -8,7 +8,7 @@ function mergeSearch(current,legacy,limit) {
     .sort((a,b)=>(b.Score||0)-(a.Score||0) || Number(a.Source==='LEGACY')-Number(b.Source==='LEGACY') || String(a.Code).localeCompare(String(b.Code),'vi')).slice(0,limit);
 }
 function parseKey(value) {
-  const match=/^(PROCESS|PRODUCT|GUIDE|FORM):([1-9]\d*)$/.exec(String(value));
+  const match=/^(PROCESS|PRODUCT|GUIDE|FORM)[:-]([1-9]\d*)$/.exec(String(value));
   if(!match||!Number.isSafeInteger(Number(match[2]))||Number(match[2])>2147483647) {
     const error=new Error('ID tài liệu cũ không hợp lệ.'); error.status=400; throw error;
   }
