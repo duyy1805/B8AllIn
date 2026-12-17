@@ -51,13 +51,17 @@ async function deliveryCreate(values){
 async function complete(id,status,errorMessage=null){ await execProc('B8V2.sp_MailDelivery_Complete',{DeliveryId:{type:'bigint',value:id},Status:{type:'varchar',value:status},ErrorMessage:{type:'nvarchar',value:errorMessage}}); }
 async function wasNotified(type,versionId,departmentId){ const result=await execProc('B8V2.sp_MailDelivery_HasNotification',{EntityType:{type:'varchar',value:type},EntityVersionId:{type:'int',value:versionId},DepartmentId:{type:'int',value:departmentId}}); return Boolean(result.recordset?.[0]?.HasNotification); }
 
+async function configuredRecipients(departmentId,type){
+  const result=await execProc('B8V2.sp_DepartmentMailRecipient_Get',{DepartmentId:{type:'int',value:departmentId}});
+  const field=type==='PROCESS_VERSION'?'ReceiveProcess':'ReceiveProduct';
+  return (result.recordset||[]).filter(row=>row[field]).map(row=>row.UserId);
+}
 async function sendDepartmentNotification({type,versionId,departmentId,requestedBy,ignoreExisting=false}){
   const result=summary();
   if(!ignoreExisting&&await wasNotified(type,versionId,departmentId)){ result.skipped++; return result; }
   const context=await getVersion(type,versionId); if(!context.version) throw new Error('Không tìm thấy phiên bản cần thông báo.');
   const content=mailBody({type,version:context.version,id:versionId});
-  const configuredRows=await execProc('B8V2.sp_DepartmentMailRecipient_Get',{DepartmentId:{type:'int',value:departmentId}});
-  const configuredUserIds=(configuredRows.recordset||[]).map(row=>row.UserId);
+  const configuredUserIds=await configuredRecipients(departmentId,type);
   const users=configuredUserIds.length?await master.getEligibleMailUsers(departmentId,configuredUserIds):[];
   if(!users.length){
     const delivery=await deliveryCreate({EntityType:type,EntityVersionId:versionId,DepartmentId:departmentId,UserId:null,RecipientEmail:null,Subject:content.subject,TargetUrl:content.targetUrl,RequestedBy:requestedBy});
@@ -81,9 +85,12 @@ async function notifyVersion({type,versionId,requestedBy,departmentIds=null}){
 async function resendDelivery(deliveryId,requestedBy){
   const source=(await execProc('B8V2.sp_MailDelivery_Get',{DeliveryId:{type:'bigint',value:deliveryId}})).recordset?.[0];
   if(!source||source.Status!=='FAILED') { const error=new Error('Chỉ có thể gửi lại mail thất bại.'); error.status=400; throw error; }
-  const delivery=await deliveryCreate({EntityType:source.EntityType,EntityVersionId:source.EntityVersionId,DepartmentId:source.DepartmentId,UserId:source.UserId,RecipientEmail:source.RecipientEmail,Subject:source.Subject,TargetUrl:source.TargetUrl,RequestedBy:requestedBy,RetryOfDeliveryId:source.Id});
-  if(!configured()){ const error='SMTP chưa được cấu hình đầy đủ.'; await complete(delivery.Id,'FAILED',error); return {sent:0,failed:1,skipped:0,errors:[{email:source.RecipientEmail,error}]}; }
-  try { await nodemailer.createTransport({host:env.mail.host,port:env.mail.port,secure:env.mail.secure,auth:{user:env.mail.user,pass:env.mail.password}}).sendMail({from:env.mail.from,to:source.RecipientEmail,subject:source.Subject,html:`<p><a href="${escapeHtml(source.TargetUrl)}">Mở trong B8V2</a></p>`}); await complete(delivery.Id,'SENT'); return {sent:1,failed:0,skipped:0,errors:[]}; }
-  catch(error){ const message=shortError(error); await complete(delivery.Id,'FAILED',message); return {sent:0,failed:1,skipped:0,errors:[{email:source.RecipientEmail,error:message}]}; }
+  const recipients=await configuredRecipients(source.DepartmentId,source.EntityType);
+  const users=recipients.includes(source.UserId)?await master.getEligibleMailUsers(source.DepartmentId,[source.UserId]):[];
+  if(!users.length){ const error=new Error('Người dùng hiện không nhận loại email này.'); error.status=400; throw error; }
+  const delivery=await deliveryCreate({EntityType:source.EntityType,EntityVersionId:source.EntityVersionId,DepartmentId:source.DepartmentId,UserId:source.UserId,RecipientEmail:users[0].Email,Subject:source.Subject,TargetUrl:source.TargetUrl,RequestedBy:requestedBy,RetryOfDeliveryId:source.Id});
+  if(!configured()){ const error='SMTP chưa được cấu hình đầy đủ.'; await complete(delivery.Id,'FAILED',error); return {sent:0,failed:1,skipped:0,errors:[{email:users[0].Email,error}]}; }
+  try { await nodemailer.createTransport({host:env.mail.host,port:env.mail.port,secure:env.mail.secure,auth:{user:env.mail.user,pass:env.mail.password}}).sendMail({from:env.mail.from,to:users[0].Email,subject:source.Subject,html:`<p><a href="${escapeHtml(source.TargetUrl)}">Mở trong B8V2</a></p>`}); await complete(delivery.Id,'SENT'); return {sent:1,failed:0,skipped:0,errors:[]}; }
+  catch(error){ const message=shortError(error); await complete(delivery.Id,'FAILED',message); return {sent:0,failed:1,skipped:0,errors:[{email:users[0].Email,error:message}]}; }
 }
 module.exports={getVersion,notifyVersion,sendDepartmentNotification,resendDelivery};

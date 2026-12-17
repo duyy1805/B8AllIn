@@ -4,8 +4,8 @@ export const getDepartmentMailRecipients = async departmentId => {
   const { data } = await api.get(`/notifications/departments/${departmentId}/recipients`);
   return data.data;
 };
-export const setDepartmentMailRecipients = async (departmentId, userIds) => {
-  const { data } = await api.put(`/notifications/departments/${departmentId}/recipients`, { userIds });
+export const setDepartmentMailRecipients = async ({ departmentId, userId, entityType, enabled }) => {
+  const { data } = await api.patch(`/notifications/departments/${departmentId}/recipients/${userId}`, { entityType, enabled });
   return data.data;
 };
 export const getMailDeliveries = async (params = {}) => {

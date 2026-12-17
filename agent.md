@@ -2427,3 +2427,33 @@ Các quy tắc dưới đây thay thế những mô tả Product cũ có nội d
 - Tiếp nhận và đào tạo tài liệu sản phẩm theo bộ phận chuẩn hóa bằng `Ten_DonVi_ThanhToan`, dùng trạng thái `PENDING -> VIEWED -> TRAINED`; một thành viên hoàn thành thay cho cả bộ phận và xác nhận đào tạo bắt buộc có minh chứng.
 - USER dùng chung sidebar “Sản phẩm”; không tạo menu “Tài liệu của tôi” riêng cho sản phẩm.
 - Migration nhóm sản phẩm là `database/migrations/20261105_01_product_groups.sql`; các migration không được tự động chạy bởi coding agent.
+
+# 67. Tra cứu tài liệu cũ trực tiếp từ dbo
+
+Theo yêu cầu mới, API được phép SELECT các bảng dbo.B8_* của cùng database hiện tại.
+Quy tắc này thay thế giới hạn không tích hợp dữ liệu cũ tại mục 1 và 64 trong phạm vi chỉ đọc.
+Không tạo kho metadata, không import/export, không copy PDF, không gọi route /B8, không tự map ItemCode.
+Không tạo audience, receipt, email, đào tạo cho tài liệu cũ. Dùng quyền LEGACY_DOCUMENT_VIEW.
+Khóa cũ gồm loại và ID; tìm kiếm có Source CURRENT/LEGACY, nhãn Hệ thống cũ và mở panel ngay trên trang.
+PDF đọc từ FilePath qua LEGACY_FILE_MAPPINGS; không public static hoặc trả đường dẫn vật lý.
+Migration 20261214 chỉ tạo quyền, vẫn do người dùng chạy thủ công. Xem B8V2_Server_API/LEGACY_ARCHIVE.md.
+
+# 68. Xóa mềm tài liệu hệ thống cũ
+
+Theo yêu cầu người dùng, B8V2 được UPDATE B8V2DeletedAt/B8V2DeletedBy trên bốn bảng
+dbo cũ qua sp_LegacyDocument_SoftDelete. Quy tắc này thay thế phạm vi chỉ đọc tại mục 67
+chỉ cho thao tác xóa có quyền LEGACY_DOCUMENT_DELETE (mặc định ADMIN) và VIEW.
+Không xóa vật lý file/dòng, không thay đổi sản phẩm master hoặc hồ sơ B8V2 hiện tại.
+Phân biệt khóa hồ sơ/phiên bản; ẩn dữ liệu đã xóa ở search/detail/file, ghi audit trong
+transaction. Xóa quy trình kèm phiên bản và hướng dẫn/biểu mẫu liên quan. Migration
+20261215 vẫn phải do người dùng chạy thủ công trước khi triển khai.
+
+# 69. Xóa vĩnh viễn tài liệu cũ
+
+Theo yêu cầu mới, thay hành vi xóa mềm ở mục 68 bằng DELETE hẳn các bản ghi dbo
+qua sp_LegacyDocument_PermanentDelete. Giữ quyền LEGACY_DOCUMENT_DELETE và VIEW,
+phạm vi hồ sơ/phiên bản, hộp xác nhận nêu rõ không khôi phục từ giao diện.
+Xóa trạng thái xem, phản hồi/xác nhận phụ thuộc trước bản ghi cha trong transaction,
+AuditLog ghi PERMANENT_DELETE. Không xóa file vật lý, master sản phẩm, bảng _T hoặc
+dữ liệu B8V2 mới; không chạy xóa hàng loạt hồ sơ đã ẩn. Migration 20261215_02 do
+người dùng chạy thủ công, script test17 luôn ROLLBACK.

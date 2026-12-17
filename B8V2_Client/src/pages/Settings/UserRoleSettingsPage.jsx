@@ -125,8 +125,8 @@ export default function UserRoleSettingsPage() {
     onError: error => message.error(error.response?.data?.message || error.message)
   });
   const mailRecipientsMutation = useMutation({
-    mutationFn: userIds => setDepartmentMailRecipients(mailDepartmentId, userIds),
-    onSuccess: () => { message.success('Đã lưu người nhận mail của bộ phận'); qc.invalidateQueries({ queryKey: ['department-mail-recipients', mailDepartmentId] }); },
+    mutationFn: setDepartmentMailRecipients,
+    onSuccess: (_, { departmentId }) => qc.invalidateQueries({ queryKey: ['department-mail-recipients', departmentId] }),
     onError: error => message.error(error.response?.data?.message || error.message)
   });
   const userEmailMutation = useMutation({
@@ -234,7 +234,15 @@ export default function UserRoleSettingsPage() {
   const recipientColumns = [
     { title: 'Người dùng', render: (_, user) => <div className="settings-user-cell"><Avatar>{initials(user)}</Avatar><div><strong>{user.FullName || user.Username}</strong><span>@{user.Username}</span></div></div> },
     { title: 'Email', dataIndex: 'Email' },
-    { title: 'Nhận mail', width: 130, align: 'center', render: (_, user) => <Switch checked={Boolean(user.isRecipient)} disabled={mailRecipientsMutation.isPending} onChange={checked => { const current = new Set((mailRecipientsQuery.data || []).filter(item => item.isRecipient).map(item => item.UserId)); if (checked) current.add(user.UserId); else current.delete(user.UserId); mailRecipientsMutation.mutate([...current]); }} /> }
+    ...[
+      ['Nhận mail Quy trình', 'PROCESS_VERSION', 'ReceiveProcess'],
+      ['Nhận mail Tài liệu sản phẩm', 'PRODUCT_DOCUMENT_VERSION', 'ReceiveProduct']
+    ].map(([title, entityType, field]) => ({
+      title, key: field, width: 180, align: 'center',
+      render: (_, user) => <Switch aria-label={title + ' - ' + user.FullName} checked={Boolean(user[field])}
+        disabled={mailRecipientsMutation.isPending}
+        onChange={enabled => mailRecipientsMutation.mutate({ departmentId: mailDepartmentId, userId: user.UserId, entityType, enabled })} />
+    }))
   ];
   const deliveryColumns = [
     { title: 'Nội dung', render: (_, item) => <div><strong>{item.EntityType === 'PROCESS_VERSION' ? 'Quy trình' : 'Tài liệu sản phẩm'}</strong><br /><small>Phiên bản #{item.EntityVersionId}</small></div> },

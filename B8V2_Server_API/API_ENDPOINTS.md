@@ -109,7 +109,7 @@ GET /api/dashboard
 
 JWT + `LEGACY_DOCUMENT_VIEW`: `GET /api/legacy-documents?q=&type=ALL&scope=ALL&page=1`,
 `GET /api/legacy-documents/:key`, `GET /api/legacy-documents/versions/:key/view`.
-Khóa phải kèm loại, ví dụ `PROCESS:123` (URL encode dấu hai chấm).
+Khóa phải kèm loại, ví dụ `PROCESS:123` (trên URL dùng PROCESS-123).
 Process search nhận thêm `source=ALL|CURRENT|LEGACY`, kết quả trả `Source`.
 Không trả đường dẫn vật lý. Xem [hướng dẫn](LEGACY_ARCHIVE.md).
 
@@ -118,5 +118,11 @@ Không trả đường dẫn vật lý. Xem [hướng dẫn](LEGACY_ARCHIVE.md).
 Cần JWT + `LEGACY_DOCUMENT_VIEW` + `LEGACY_DOCUMENT_DELETE`:
 - `DELETE /api/legacy-documents/:key`: xóa hẳn hồ sơ, mọi phiên bản và dữ liệu phụ thuộc.
 - `DELETE /api/legacy-documents/versions/:key`: xóa hẳn một phiên bản và dữ liệu phụ thuộc.
-Khóa kèm loại như `PRODUCT:123`, `PROCESS:123` (encode URL). Trả `Deleted`,
+Khóa trên URL kèm loại như `PRODUCT-123`, `PROCESS-123`. Trả `Deleted`,
 `Permanent=true`, `Scope`, `AffectedRows`; ID đã xóa/không tồn tại trả 404. Không xóa PDF vật lý.
+
+### URL tài liệu cũ qua IIS
+
+Trên URL dùng khóa `PRODUCT-123`, `PROCESS-123`, `GUIDE-123`, `FORM-123` cho
+GET chi tiết, GET PDF và DELETE. Khóa nội bộ `PRODUCT:123` vẫn giữ nguyên; backend
+nhận cả hai dạng. Tránh `%3A` trong path vì IIS có thể trả 400 trước middleware CORS.

@@ -19,7 +19,43 @@ Module Sản phẩm không tạo SQL Agent job, cron, scheduler hoặc trigger �
 
 Chạy lần lượt `migrations/20261127_01_process_guides_forms.sql` và
 `migrations/20261127_02_guide_permanent_delete.sql`, sau đó chạy
-`migrations/20261127_03_process_search_guides_forms.sql`, rồi chạy
-`tests/11_test_process_guides_forms.sql`, `tests/12_test_guide_permanent_delete.sql`
-và `tests/13_test_process_search_guides_forms.sql`.
+`migrations/20261127_03_process_search_guides_forms.sql` và
+`migrations/20261127_04_unified_process_search.sql`, rồi chạy
+`tests/11_test_process_guides_forms.sql`, `tests/12_test_guide_permanent_delete.sql`,
+`tests/13_test_process_search_guides_forms.sql` và `tests/14_test_unified_process_search.sql`.
 Các script test luôn `ROLLBACK` và không để lại hướng dẫn, phiên bản hoặc file metadata thử nghiệm.
+
+## Tổng quan sản phẩm cho người nhận
+
+Sau migration nhóm sản phẩm, chạy `migrations/20261128_01_product_user_overview.sql`
+để API tài liệu được phân phối trả thêm tên sản phẩm, khách hàng, nhóm, chủng loại,
+thị trường, màu/cỡ, thời điểm đồng bộ và trạng thái nguồn.
+
+## Quyền xem thời gian tải tài liệu
+
+Chạy `migrations/20261202_01_document_upload_time_permission.sql` để thêm quyền
+`DOCUMENT_UPLOAD_TIME_VIEW` và trả `UploadedAt` trong chi tiết phiên bản Quy trình /
+Tài liệu sản phẩm. Migration tự cấp quyền này cho `ADMIN`; các vai trò khác được
+cấu hình trên màn hình phân quyền.
+
+## Tra cứu trực tiếp tài liệu cũ trong dbo
+
+`migrations/20261214_01_legacy_archive.sql` chỉ tạo quyền `LEGACY_DOCUMENT_VIEW`.
+Không tạo bảng kho hoặc nhập dữ liệu. API đọc trực tiếp năm bảng `dbo.B8_*` cùng
+database. Kiểm tra bằng `tests/15_test_legacy_archive.sql`; cấu hình thư mục PDF
+theo [LEGACY_ARCHIVE.md](../LEGACY_ARCHIVE.md).
+
+## Xóa mềm tài liệu cũ
+
+Sau `20261214_01_legacy_archive.sql`, chạy thủ công `20261215_01_legacy_soft_delete.sql`
+trong thư mục migrations trước khi triển khai API/client. Kiểm tra bằng
+`tests/16_test_legacy_soft_delete.sql` (ROLLBACK). Quyền mới `LEGACY_DOCUMENT_DELETE`
+mặc định chỉ cấp ADMIN; không tự xóa dữ liệu hay file vật lý.
+
+## Xóa hẳn tài liệu cũ khỏi database (thay thế xóa mềm)
+
+Sau migration `20261215_01_legacy_soft_delete.sql`, chạy thủ công
+`migrations/20261215_02_legacy_permanent_delete.sql`. API hiện tại chỉ gọi
+`sp_LegacyDocument_PermanentDelete`. Giữ quyền `LEGACY_DOCUMENT_DELETE`; không
+xóa hồ sơ nào khi chạy migration. Test hiện hành: `tests/17_test_legacy_permanent_delete.sql`
+(fixture và ROLLBACK). Các cột/procedure soft-delete trước đó được giữ để tương thích.
